@@ -1,39 +1,80 @@
-import {View,Text, TextInput, TouchableOpacity, StyleSheet} from "react-native";
+import {View,Text, TextInput, TouchableOpacity, StyleSheet, Alert} from "react-native";
+import { useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
 
-export default function LoginScreen({navigation}: any){
+export default function RegisterScreen({navigation}: any){
+    const [name, setName] = useState('');
+    const [birthDate, setBirthDate] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [repeatPassword, setRepeatPassword] = useState('');
+    const { register } = useAuth();
+
+    const handleRegister = async () => {
+        Alert.alert('Debug', 'Button pressed');
+        if (!name || !birthDate || !email || !password || !repeatPassword) {
+            Alert.alert('Erro', 'Preencha todos os campos.');
+            return;
+        }
+        if (password !== repeatPassword) {
+            Alert.alert('Erro', 'As senhas não coincidem.');
+            return;
+        }
+        console.log('Input values:', { name, birthDate, email, password, repeatPassword });
+        const success = await register({ name, birthDate, email, password });
+        console.log('Register result:', success);
+        if (success) {
+            Alert.alert('Sucesso', 'Usuário registrado com sucesso!');
+            console.log('Navigating to Login');
+            navigation.navigate('Login');
+        } else {
+            Alert.alert('Erro', 'E-mail já cadastrado ou erro no registro.');
+        }
+    };
+
     return(
         <View style={styles.container}>
             <View style={styles.center}>
                 <Text style={styles.title}>IMC calculator</Text>
                 <TextInput
                 placeholder="Insira seu Nome"
-                style={styles.input}/>
+                style={styles.input}
+                value={name}
+                onChangeText={setName}/>
 
                 <TextInput
                 placeholder="Insira sua data de nascimento"
-                style={styles.input}/>
+                style={styles.input}
+                value={birthDate}
+                onChangeText={setBirthDate}/>
 
 
                 <TextInput
                 placeholder="Insira seu E-mail"
-                style={styles.input}/>
+                style={styles.input}
+                value={email}
+                onChangeText={setEmail}/>
 
                 <TextInput
                 placeholder="Insira sua Senha"
                 secureTextEntry
-                style={styles.input} />
+                style={styles.input}
+                value={password}
+                onChangeText={setPassword} />
 
                 <TextInput
                 placeholder="Repita sua Senha"
                 secureTextEntry
-                style={styles.input} />
+                style={styles.input}
+                value={repeatPassword}
+                onChangeText={setRepeatPassword} />
 
-                <TouchableOpacity style={styles.button}>
+                <TouchableOpacity style={styles.button} onPress={handleRegister}>
                     <Text style={styles.buttonText}>Registrar-se</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                    onPress={() => navigation.navigate("RecuperarSenha")}>
+                    onPress={() => navigation.navigate("Esqueci Senha")}>
                     <Text style={styles.link}>
                         Esqueceu a senha? Recuperar senha
                     </Text>
